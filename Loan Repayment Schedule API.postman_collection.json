@@ -1,0 +1,617 @@
+{
+	"info": {
+		"_postman_id": "e2bb7548-60a0-481b-8ed1-2c12b433177d",
+		"name": "Loan Repayment Schedule API",
+		"description": "Collection for testing the Loan Repayment Schedule API endpoints. This API calculates loan repayment schedules based on loan amount, tenure, interest rate, and repayment frequency.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "19617507"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response contains success message\", function () {",
+							"    pm.expect(pm.response.text()).to.include(\"Loan Repayment Schedule API is running successfully!\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"health"
+					]
+				},
+				"description": "Health check endpoint to verify the API is running"
+			},
+			"response": []
+		},
+		{
+			"name": "Calculate Monthly Repayment Schedule",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has required fields\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('totalLoanAmount');",
+							"    pm.expect(jsonData).to.have.property('totalInterest');",
+							"    pm.expect(jsonData).to.have.property('totalAmount');",
+							"    pm.expect(jsonData).to.have.property('emiAmount');",
+							"    pm.expect(jsonData).to.have.property('totalInstallments');",
+							"    pm.expect(jsonData).to.have.property('repaymentFrequency');",
+							"    pm.expect(jsonData).to.have.property('repaymentSchedule');",
+							"});",
+							"",
+							"pm.test(\"Repayment frequency is MONTHLY\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.repaymentFrequency).to.eql('MONTHLY');",
+							"});",
+							"",
+							"pm.test(\"Total installments equals tenure\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalInstallments).to.eql(12);",
+							"});",
+							"",
+							"pm.test(\"Repayment schedule has correct number of entries\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.repaymentSchedule).to.have.lengthOf(12);",
+							"});",
+							"",
+							"pm.test(\"Each schedule entry has required fields\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    const firstEntry = jsonData.repaymentSchedule[0];",
+							"    pm.expect(firstEntry).to.have.property('sno');",
+							"    pm.expect(firstEntry).to.have.property('date');",
+							"    pm.expect(firstEntry).to.have.property('day');",
+							"    pm.expect(firstEntry).to.have.property('outstandingLoanAmountOnStartDay');",
+							"    pm.expect(firstEntry).to.have.property('dueInterest');",
+							"    pm.expect(firstEntry).to.have.property('emi');",
+							"    pm.expect(firstEntry).to.have.property('outstandingLoanAmountOnEndDay');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 100000,\n  \"tenureInMonths\": 12,\n  \"rateOfInterest\": 12,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Calculate monthly repayment schedule for a loan of ₹1,00,000 for 12 months at 12% annual interest"
+			},
+			"response": []
+		},
+		{
+			"name": "Calculate Weekly Repayment Schedule",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Repayment frequency is WEEKLY\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.repaymentFrequency).to.eql('WEEKLY');",
+							"});",
+							"",
+							"pm.test(\"Total installments is greater than tenure months\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalInstallments).to.be.greaterThan(6);",
+							"});",
+							"",
+							"pm.test(\"Response has repayment schedule\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.repaymentSchedule).to.be.an('array');",
+							"    pm.expect(jsonData.repaymentSchedule.length).to.be.greaterThan(0);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "    {\n    \"loanAmount\": 50000,\n    \"tenureInMonths\": 6,\n    \"rateOfInterest\": 10,\n    \"repaymentType\": \"WEEKLY\"\n    }"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Calculate weekly repayment schedule for a loan of ₹50,000 for 6 months at 10% annual interest"
+			},
+			"response": []
+		},
+		{
+			"name": "Large Loan Amount Test",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Handles large loan amount correctly\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalLoanAmount).to.eql(1000000);",
+							"});",
+							"",
+							"pm.test(\"EMI amount is reasonable for large loan\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.emiAmount).to.be.greaterThan(0);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 1000000,\n  \"tenureInMonths\": 24,\n  \"rateOfInterest\": 8.5,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test with a large loan amount of ₹10,00,000 for 24 months at 8.5% annual interest"
+			},
+			"response": []
+		},
+		{
+			"name": "Validation Error - Missing Loan Amount",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Response contains validation error\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('validationErrors');",
+							"    pm.expect(jsonData.validationErrors).to.have.property('loanAmount');",
+							"});",
+							"",
+							"pm.test(\"Error message is descriptive\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include('Invalid input parameters');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"tenureInMonths\": 12,\n  \"rateOfInterest\": 12,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test validation error when loan amount is missing"
+			},
+			"response": []
+		},
+		{
+			"name": "Validation Error - Negative Loan Amount",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Response contains validation error for negative amount\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('validationErrors');",
+							"    pm.expect(jsonData.validationErrors).to.have.property('loanAmount');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": -1000,\n  \"tenureInMonths\": 12,\n  \"rateOfInterest\": 12,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test validation error when loan amount is negative"
+			},
+			"response": []
+		},
+		{
+			"name": "Validation Error - Zero Tenure",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Response contains validation error for zero tenure\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('validationErrors');",
+							"    pm.expect(jsonData.validationErrors).to.have.property('tenureInMonths');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 100000,\n  \"tenureInMonths\": 0,\n  \"rateOfInterest\": 12,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test validation error when tenure is zero"
+			},
+			"response": []
+		},
+		{
+			"name": "Validation Error - Invalid Interest Rate",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Response contains error for high interest rate\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include('Rate of interest cannot exceed 100%');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 100000,\n  \"tenureInMonths\": 12,\n  \"rateOfInterest\": 150,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test validation error when interest rate exceeds 100%"
+			},
+			"response": []
+		},
+		{
+			"name": "Validation Error - Missing Repayment Type",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Response contains validation error for missing repayment type\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('validationErrors');",
+							"    pm.expect(jsonData.validationErrors).to.have.property('repaymentType');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 100000,\n  \"tenureInMonths\": 12,\n  \"rateOfInterest\": 12\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test validation error when repayment type is missing"
+			},
+			"response": []
+		},
+		{
+			"name": "Edge Case - Minimum Values",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Handles minimum values correctly\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalLoanAmount).to.eql(0.01);",
+							"    pm.expect(jsonData.totalInstallments).to.eql(1);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 0.01,\n  \"tenureInMonths\": 1,\n  \"rateOfInterest\": 0.01,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test with minimum allowed values"
+			},
+			"response": []
+		},
+		{
+			"name": "Edge Case - Long Tenure",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Handles long tenure correctly\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.totalInstallments).to.eql(360);",
+							"    pm.expect(jsonData.repaymentSchedule).to.have.lengthOf(360);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"loanAmount\": 500000,\n  \"tenureInMonths\": 360,\n  \"rateOfInterest\": 7.5,\n  \"repaymentType\": \"MONTHLY\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/loan/calculate-repayment-schedule",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"loan",
+						"calculate-repayment-schedule"
+					]
+				},
+				"description": "Test with long tenure (30 years) like a home loan"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
